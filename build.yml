@@ -1,0 +1,57 @@
+name: FPS Mod Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-fpsmod:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: JDK 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Gradle kur
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: README.md kontrol et
+        run: |
+          if [ ! -f README.md ]; then
+            echo "# FPS Mod" > README.md
+            echo "" >> README.md
+            echo "Fabric Minecraft FPS modu." >> README.md
+            echo "" >> README.md
+            echo "## Kullanım" >> README.md
+            echo "- /fpssettings" >> README.md
+            echo "- /fpssword on | off" >> README.md
+            echo "- /fphitbox on | off" >> README.md
+          fi
+
+      - name: Build
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            sed -i 's/\r$//' gradlew
+            ./gradlew build
+          else
+            gradle build
+          fi
+
+      - name: Jar yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: fpsmod-jar
+          path: build/libs/*.jar
+          if-no-files-found: warn
